@@ -2,9 +2,10 @@
 import React, { useState } from 'react';
 import { cn } from '../../lib/utils';
 import { initialWhenVisible } from '../../lib/motion';
-import { motion, useAnimationControls } from 'motion/react';
+import { animate, motion, useMotionValue } from 'motion/react';
 import { Tape } from './Tape';
 import { useCanDrag } from '../../hooks/use-can-drag';
+import { useOptionalDeskReset } from '../scrapbook/DeskContext';
 
 interface NotebookPaperProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onDragStart' | 'onDragEnd' | 'onDrag' | 'onAnimationStart'> {
   children: React.ReactNode;
@@ -16,35 +17,51 @@ interface NotebookPaperProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
 
 export function NotebookPaper({ children, className, headerText, rotation = -2, tape = true, shouldReset = false, ...props }: NotebookPaperProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const dragControls = useAnimationControls();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
   const canDrag = useCanDrag();
+  const desk = useOptionalDeskReset();
+  const lastResetRef = React.useRef(0);
 
   React.useEffect(() => {
-    if (shouldReset) {
-      dragControls.start({ x: 0, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 200, damping: 20 }});
+    const resetVersion = desk?.resetVersion ?? 0;
+    const deskTriggered = resetVersion > lastResetRef.current;
+    if (shouldReset || deskTriggered) {
+      lastResetRef.current = resetVersion;
+      void animate(x, 0, { type: 'spring', stiffness: 240, damping: 22 });
+      void animate(y, 0, { type: 'spring', stiffness: 240, damping: 22 });
     }
-  }, [shouldReset, dragControls]);
+  }, [shouldReset, desk?.resetVersion, x, y]);
 
   return (
     <motion.div
-      initial={initialWhenVisible({ opacity: 1, x: -20, rotate: rotation - 10 })}
-      animate={dragControls}
-      whileInView={{ opacity: 1, x: 0, rotate: rotation }}
+      initial={initialWhenVisible({ opacity: 1, rotate: rotation - 10 })}
+      whileInView={{
+        opacity: 1,
+        rotate: rotation,
+        transition: { delay: 0.2, type: 'spring' },
+      }}
       viewport={{ once: true }}
-      transition={{ delay: 0.2, type: 'spring' }}
+      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
       whileHover={canDrag ? { scale: 1.05, rotate: rotation > 0 ? rotation + 2 : rotation - 2, zIndex: 40 } : undefined}
       drag={canDrag}
       dragMomentum={false}
+      dragElastic={0}
       onDragStart={() => setIsDragging(true)}
-      onDragEnd={() => setIsDragging(false)}
+      onDragEnd={(_event, info) => {
+        setIsDragging(false);
+        if (Math.hypot(info.offset.x, info.offset.y) > 4) {
+          desk?.reportMoved();
+        }
+      }}
       whileDrag={{ scale: 1.1, zIndex: 50 }}
       className={cn(
-        "relative shadow-[2px_6px_15px_rgba(0,0,0,0.12)] font-['Caveat'] text-2xl text-gray-800 flex flex-col",
+        "desk-notebook relative shadow-[2px_6px_15px_rgba(0,0,0,0.12)] font-['Caveat'] text-2xl text-gray-800 flex flex-col",
         canDrag ? "cursor-grab active:cursor-grabbing" : "touch-pan-y",
         "rounded-[255px_15px_225px_15px/15px_225px_15px_255px] bg-[#fdfbf7]",
         className
       )}
-      style={{ overflow: 'visible', ...props.style }}
+      style={{ x, y, overflow: 'visible', ...props.style }}
       {...props}
     >
           {tape && (

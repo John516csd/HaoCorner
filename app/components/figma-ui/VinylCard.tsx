@@ -2,9 +2,10 @@
 import React, { useState } from 'react';
 import { cn } from '../../lib/utils';
 import { initialWhenVisible } from '../../lib/motion';
-import { motion, useAnimationControls, useInView, useReducedMotion } from 'motion/react';
+import { animate, motion, useInView, useMotionValue, useReducedMotion } from 'motion/react';
 import { Tape } from './Tape';
 import { useCanDrag } from '../../hooks/use-can-drag';
+import { useOptionalDeskReset } from '../scrapbook/DeskContext';
 
 interface VinylCardProps {
   coverSrc: string;
@@ -61,31 +62,48 @@ export function VinylCard({
   shouldReset = false
 }: VinylCardProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const dragControls = useAnimationControls();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
   const canDrag = useCanDrag();
+  const desk = useOptionalDeskReset();
+  const lastResetRef = React.useRef(0);
   const recordRef = React.useRef<HTMLDivElement>(null);
   const isRecordInView = useInView(recordRef, { amount: 0.1 });
   const shouldReduceMotion = useReducedMotion();
   const hasChineseLyrics = hasCjkText(lyrics);
 
   React.useEffect(() => {
-    if (shouldReset) {
-      dragControls.start({ x: 0, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 200, damping: 20 }});
+    const resetVersion = desk?.resetVersion ?? 0;
+    const deskTriggered = resetVersion > lastResetRef.current;
+    if (shouldReset || deskTriggered) {
+      lastResetRef.current = resetVersion;
+      void animate(x, 0, { type: 'spring', stiffness: 240, damping: 22 });
+      void animate(y, 0, { type: 'spring', stiffness: 240, damping: 22 });
     }
-  }, [shouldReset, dragControls]);
+  }, [shouldReset, desk?.resetVersion, x, y]);
 
   return (
     <motion.div
-      initial={initialWhenVisible({ opacity: 1, y: 30, rotate: rotation - 10 })}
-      whileInView={{ opacity: 1, y: 0, rotate: rotation }}
-      animate={dragControls}
+      style={{ x, y }}
+      initial={initialWhenVisible({ opacity: 1, rotate: rotation - 10 })}
+      whileInView={{
+        opacity: 1,
+        rotate: rotation,
+        transition: { delay, type: 'spring', stiffness: 200, damping: 20 },
+      }}
       viewport={{ once: true, margin: "-50px" }}
-      transition={{ delay, type: 'spring', stiffness: 200, damping: 20 }}
+      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
       whileHover={canDrag ? { scale: 1.05 } : undefined}
       drag={canDrag}
       dragMomentum={false}
+      dragElastic={0}
       onDragStart={() => setIsDragging(true)}
-      onDragEnd={() => setIsDragging(false)}
+      onDragEnd={(_event, info) => {
+        setIsDragging(false);
+        if (Math.hypot(info.offset.x, info.offset.y) > 4) {
+          desk?.reportMoved();
+        }
+      }}
       whileDrag={{ scale: 1.1, zIndex: 50 }}
       className={cn(
         "relative flex flex-col items-center justify-center group w-64 md:w-72 pb-12",
@@ -147,7 +165,7 @@ export function VinylCard({
 
       {/* Hand-written text underneath */}
       <div className={cn(
-        "absolute -bottom-6 left-1/2 -translate-x-1/2 text-center z-20 shadow-[2px_4px_10px_rgba(0,0,0,0.1)] border border-gray-200/50 min-w-[200px] overflow-hidden",
+        "desk-vinyl-note absolute -bottom-6 left-1/2 -translate-x-1/2 text-center z-20 shadow-[2px_4px_10px_rgba(0,0,0,0.1)] border border-gray-200/50 min-w-[200px] overflow-hidden",
         lyrics ? "w-max max-w-[280px] px-6 py-4 rounded-[255px_15px_225px_15px/15px_225px_15px_255px] bg-[#fff7b0]" : "w-max px-6 py-2 rounded-full bg-white/90 backdrop-blur-sm"
       )}>
         {lyrics && (

@@ -3,6 +3,8 @@
 import React, { useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
+import { EASE_OUT } from "../../lib/motion";
+import { useOptionalDeskTheme } from "../scrapbook/DeskContext";
 
 interface TimelinePhoto {
   id: string;
@@ -18,10 +20,17 @@ interface TimelinePhotoLightboxProps {
   onClose: () => void;
 }
 
-const paperBackground = {
+const dayPaperBackground = {
   backgroundColor: "#f8f7f2",
   backgroundImage:
     "linear-gradient(#e5e2da 1px, transparent 1px), linear-gradient(90deg, #e5e2da 1px, transparent 1px), linear-gradient(#eeebe3 1px, transparent 1px), linear-gradient(90deg, #eeebe3 1px, transparent 1px)",
+  backgroundSize: "48px 48px, 48px 48px, 12px 12px, 12px 12px",
+} satisfies React.CSSProperties;
+
+const nightPaperBackground = {
+  backgroundColor: "#1a1511",
+  backgroundImage:
+    "linear-gradient(rgba(245, 210, 150, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(245, 210, 150, 0.08) 1px, transparent 1px), linear-gradient(rgba(245, 210, 150, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(245, 210, 150, 0.03) 1px, transparent 1px)",
   backgroundSize: "48px 48px, 48px 48px, 12px 12px, 12px 12px",
 } satisfies React.CSSProperties;
 
@@ -30,6 +39,7 @@ export function TimelinePhotoLightbox({
   onClose,
 }: TimelinePhotoLightboxProps) {
   const shouldReduceMotion = useReducedMotion();
+  const isNight = useOptionalDeskTheme()?.theme === "night";
 
   useEffect(() => {
     if (!photo) return;
@@ -58,9 +68,14 @@ export function TimelinePhotoLightbox({
         <motion.div
           className="fixed inset-0 z-[120] flex min-h-screen cursor-zoom-out items-center justify-center overflow-hidden px-4 py-8"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.22 }}
+          animate={{
+            opacity: 1,
+            transition: { duration: shouldReduceMotion ? 0 : 0.18, ease: EASE_OUT },
+          }}
+          exit={{
+            opacity: 0,
+            transition: { duration: shouldReduceMotion ? 0 : 0.14, ease: EASE_OUT },
+          }}
           onClick={onClose}
           aria-modal="true"
           role="dialog"
@@ -68,14 +83,18 @@ export function TimelinePhotoLightbox({
         >
           <div
             className="absolute inset-0 opacity-95"
-            style={paperBackground}
+            style={isNight ? nightPaperBackground : dayPaperBackground}
           />
-          <div className="absolute inset-0 bg-white/35" />
+          <div
+            className={`absolute inset-0 ${
+              isNight ? "bg-[#120e0b]/45" : "bg-white/35"
+            }`}
+          />
 
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-4 top-4 z-20 rounded-full bg-white/80 p-2 text-gray-800 shadow-[0_6px_18px_rgba(31,41,55,0.14)] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:right-8 sm:top-8"
+            className="absolute right-4 top-4 z-20 rounded-full bg-white/80 p-2 text-gray-800 shadow-[0_6px_18px_rgba(31,41,55,0.14)] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:right-8 sm:top-8"
             aria-label="Close photo preview"
           >
             <X size={24} />
@@ -89,9 +108,9 @@ export function TimelinePhotoLightbox({
                 ? { opacity: 0 }
                 : {
                     opacity: 0,
-                    y: 32,
-                    scale: 0.86,
-                    rotate: photo.rotation - 8,
+                    y: 14,
+                    scale: 0.95,
+                    rotate: photo.rotation - 2,
                   }
             }
             animate={
@@ -105,6 +124,7 @@ export function TimelinePhotoLightbox({
                       photo.rotation > 0
                         ? Math.min(photo.rotation, 2)
                         : Math.max(photo.rotation, -2),
+                    transition: { duration: 0.22, ease: EASE_OUT },
                   }
             }
             exit={
@@ -112,15 +132,12 @@ export function TimelinePhotoLightbox({
                 ? { opacity: 0 }
                 : {
                     opacity: 0,
-                    y: 18,
-                    scale: 0.94,
+                    y: 10,
+                    scale: 0.97,
                     rotate: photo.rotation,
+                    transition: { duration: 0.15, ease: EASE_OUT },
                   }
             }
-            transition={{
-              duration: shouldReduceMotion ? 0 : 0.34,
-              ease: [0.22, 1, 0.36, 1],
-            }}
             onClick={(event) => event.stopPropagation()}
           >
             <div className="relative max-w-full overflow-hidden bg-[#f3f1eb]">

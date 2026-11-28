@@ -14,7 +14,8 @@ import {
 import type { AlbumPhoto, PhotoAlbum } from "../../data/home";
 import { fallbackPhotoSize, getPhotoSize } from "../../data/photo-sizes";
 import { cn } from "../../lib/utils";
-import { initialWhenVisible } from "../../lib/motion";
+import { EASE_OUT, initialWhenVisible } from "../../lib/motion";
+import { useOptionalDeskTheme } from "../scrapbook/DeskContext";
 
 interface PhotoModalProps {
   album: PhotoAlbum | null;
@@ -156,6 +157,7 @@ function AlbumStoryNote({
 }
 
 export function PhotoModal({ album, onClose }: PhotoModalProps) {
+  const isNight = useOptionalDeskTheme()?.theme === "night";
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(
@@ -291,11 +293,19 @@ export function PhotoModal({ album, onClose }: PhotoModalProps) {
     <AnimatePresence>
       {selectedPhoto && selectedPhotoIndex !== null && (
         <motion.div
-          className="fixed inset-0 z-[130] flex cursor-zoom-out items-center justify-center overflow-hidden overscroll-contain bg-[#faf9f6]/92 px-4 py-6"
+          className={cn(
+            "fixed inset-0 z-[130] flex cursor-zoom-out items-center justify-center overflow-hidden overscroll-contain px-4 py-6",
+            isNight ? "bg-[#16120e]/92" : "bg-[#faf9f6]/92"
+          )}
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.18 }}
+          animate={{
+            opacity: 1,
+            transition: { duration: shouldReduceMotion ? 0 : 0.16, ease: EASE_OUT },
+          }}
+          exit={{
+            opacity: 0,
+            transition: { duration: shouldReduceMotion ? 0 : 0.12, ease: EASE_OUT },
+          }}
           onClick={() => setSelectedPhotoIndex(null)}
           onWheel={(event) => {
             event.preventDefault();
@@ -312,7 +322,7 @@ export function PhotoModal({ album, onClose }: PhotoModalProps) {
           <button
             type="button"
             onClick={() => setSelectedPhotoIndex(null)}
-            className="absolute right-4 top-4 z-30 rounded-full bg-white/85 p-2 text-gray-800 shadow-[0_6px_18px_rgba(31,41,55,0.14)] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:right-8 sm:top-8"
+            className="absolute right-4 top-4 z-30 rounded-full bg-white/85 p-2 text-gray-800 shadow-[0_6px_18px_rgba(31,41,55,0.14)] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:right-8 sm:top-8"
             aria-label="Close photo preview"
           >
             <X size={24} />
@@ -326,7 +336,7 @@ export function PhotoModal({ album, onClose }: PhotoModalProps) {
                   event.stopPropagation();
                   goToPreviousPhoto();
                 }}
-                className="absolute left-3 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-gray-800 shadow-[0_6px_18px_rgba(31,41,55,0.14)] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:left-8"
+                className="absolute left-3 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-gray-800 shadow-[0_6px_18px_rgba(31,41,55,0.14)] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:left-8"
                 aria-label="Show previous photo"
               >
                 <ChevronLeft size={26} />
@@ -337,7 +347,7 @@ export function PhotoModal({ album, onClose }: PhotoModalProps) {
                   event.stopPropagation();
                   goToNextPhoto();
                 }}
-                className="absolute right-3 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-gray-800 shadow-[0_6px_18px_rgba(31,41,55,0.14)] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:right-8"
+                className="absolute right-3 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-gray-800 shadow-[0_6px_18px_rgba(31,41,55,0.14)] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:right-8"
                 aria-label="Show next photo"
               >
                 <ChevronRight size={26} />
@@ -355,17 +365,23 @@ export function PhotoModal({ album, onClose }: PhotoModalProps) {
             animate={
               shouldReduceMotion
                 ? { opacity: 1 }
-                : { opacity: 1, rotate: 0, scale: 1 }
+                : {
+                    opacity: 1,
+                    rotate: 0,
+                    scale: 1,
+                    transition: { duration: 0.2, ease: EASE_OUT },
+                  }
             }
             exit={
               shouldReduceMotion
                 ? { opacity: 0 }
-                : { opacity: 0, rotate: 0.4, scale: 0.985 }
+                : {
+                    opacity: 0,
+                    rotate: 0.4,
+                    scale: 0.985,
+                    transition: { duration: 0.14, ease: EASE_OUT },
+                  }
             }
-            transition={{
-              duration: shouldReduceMotion ? 0 : 0.22,
-              ease: [0.16, 1, 0.3, 1],
-            }}
             onClick={(event) => event.stopPropagation()}
             onTouchStart={(event) => {
               const touch = event.touches[0];
@@ -416,16 +432,24 @@ export function PhotoModal({ album, onClose }: PhotoModalProps) {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={initialWhenVisible({ opacity: 0.96 })}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-[100] overflow-hidden bg-white/70 backdrop-blur-xl"
+            initial={initialWhenVisible({ opacity: 0 })}
+            animate={{
+              opacity: 1,
+              transition: { duration: shouldReduceMotion ? 0 : 0.22, ease: EASE_OUT },
+            }}
+            exit={{
+              opacity: 0,
+              transition: { duration: shouldReduceMotion ? 0 : 0.15, ease: EASE_OUT },
+            }}
+            className={cn(
+              "fixed inset-0 z-[100] overflow-hidden backdrop-blur-xl",
+              isNight ? "bg-[#18130f]/82" : "bg-white/70"
+            )}
           >
             <button
               type="button"
               onClick={onClose}
-              className="absolute right-4 top-4 z-30 rounded-full bg-white/75 p-2 text-gray-800 shadow-[0_6px_18px_rgba(31,41,55,0.12)] backdrop-blur-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:right-8 sm:top-8"
+              className="absolute right-4 top-4 z-30 rounded-full bg-white/75 p-2 text-gray-800 shadow-[0_6px_18px_rgba(31,41,55,0.12)] backdrop-blur-sm transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:right-8 sm:top-8"
               aria-label="Close photo album"
             >
               <X size={28} />
@@ -444,15 +468,15 @@ export function PhotoModal({ album, onClose }: PhotoModalProps) {
                       initial={
                         shouldReduceMotion
                           ? { opacity: 1 }
-                          : { opacity: 0, scale: 0.985 }
+                          : { opacity: 0, scale: 0.975 }
                       }
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{
                         delay: shouldReduceMotion
                           ? 0
-                          : Math.min(idx * 0.025, 0.3),
-                        duration: shouldReduceMotion ? 0 : 0.28,
-                        ease: [0.25, 1, 0.5, 1],
+                          : Math.min(idx * 0.025, 0.18),
+                        duration: shouldReduceMotion ? 0 : 0.22,
+                        ease: EASE_OUT,
                       }}
                       whileHover={
                         shouldReduceMotion
@@ -467,7 +491,7 @@ export function PhotoModal({ album, onClose }: PhotoModalProps) {
                       <button
                         type="button"
                         onClick={() => setSelectedPhotoIndex(idx)}
-                        className="relative block w-full cursor-zoom-in rounded-sm bg-white p-2 shadow-md transition-shadow hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-4 focus-visible:ring-offset-white/70 md:p-3"
+                        className="relative block w-full cursor-zoom-in rounded-sm bg-white p-2 shadow-md transition-[box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:shadow-xl active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:ring-offset-4 focus-visible:ring-offset-white/70 md:p-3"
                         aria-label={`Open photo ${idx + 1} from ${album.title}${
                           hasVisiblePhotoStory(photo) ? ", has a story" : ""
                         }`}

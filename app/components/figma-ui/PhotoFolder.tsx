@@ -110,7 +110,7 @@ export function PhotoFolder({
       )}
     >
       {/* Folder body container - extra top padding for photos to fan out into */}
-      <div className="relative w-[140px] h-[132px] sm:w-[190px] sm:h-[170px] mt-2">
+      <div className="desk-folder-body relative w-[140px] h-[132px] sm:w-[190px] sm:h-[170px] mt-2">
 
         {/* 1. Back cover — top-left is square so the tab merges flush with it */}
         <div className="absolute bottom-0 left-0 w-full h-[78%] bg-[#e0eaf6] rounded-[16px] rounded-tl-none shadow-[inset_0_2px_10px_rgba(0,0,0,0.05),0_4px_12px_rgba(0,0,0,0.04)]" />
@@ -206,15 +206,15 @@ export function PhotoFolder({
 
       {/* Title & count */}
       <div className="mt-5 text-center">
-        <h3 className="font-['Kalam'] text-xl sm:text-2xl font-bold text-[#1e293b]">
+        <h3 className="desk-folder-title font-['Kalam'] text-xl sm:text-2xl font-bold text-[#1e293b]">
           {title}
         </h3>
         {date && (
-          <p className="font-['Caveat'] text-base text-[#94a3b8] leading-none mt-0.5">
+          <p className="desk-folder-date font-['Caveat'] text-base text-[#94a3b8] leading-none mt-0.5">
             {date}
           </p>
         )}
-        <p className="font-['Caveat'] text-base sm:text-[17px] text-[#64748b] bg-[#f1f5f9] rounded-full px-3 py-0.5 inline-block mt-1">
+        <p className="desk-folder-count font-['Caveat'] text-base sm:text-[17px] text-[#64748b] bg-[#f1f5f9] rounded-full px-3 py-0.5 inline-block mt-1">
           {photoCount} photos
         </p>
       </div>

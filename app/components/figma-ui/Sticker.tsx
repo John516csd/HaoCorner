@@ -2,9 +2,10 @@
 import React, { useState } from 'react';
 import { cn } from '../../lib/utils';
 import { initialWhenVisible } from '../../lib/motion';
-import { motion, useAnimationControls } from 'motion/react';
+import { animate, motion, useMotionValue } from 'motion/react';
 import { Tape } from './Tape';
 import { useCanDrag } from '../../hooks/use-can-drag';
+import { useOptionalDeskReset } from '../scrapbook/DeskContext';
 
 interface StickerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onDragStart' | 'onDragEnd' | 'onDrag' | 'onAnimationStart'> {
   children: React.ReactNode;
@@ -16,35 +17,57 @@ interface StickerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onDra
 
 export function Sticker({ children, className, rotation = 5, delay = 0, tape = false, shouldReset = false, ...props }: StickerProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const dragControls = useAnimationControls();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
   const canDrag = useCanDrag();
+  const desk = useOptionalDeskReset();
+  const lastResetRef = React.useRef(0);
 
   React.useEffect(() => {
-    if (shouldReset) {
-      dragControls.start({ x: 0, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 200, damping: 20 }});
+    const resetVersion = desk?.resetVersion ?? 0;
+    const deskTriggered = resetVersion > lastResetRef.current;
+    if (shouldReset || deskTriggered) {
+      lastResetRef.current = resetVersion;
+      void animate(x, 0, { type: 'spring', stiffness: 240, damping: 22 });
+      void animate(y, 0, { type: 'spring', stiffness: 240, damping: 22 });
     }
-  }, [shouldReset, dragControls]);
+  }, [shouldReset, desk?.resetVersion, x, y]);
 
   return (
     <motion.div
       initial={initialWhenVisible({ opacity: 1, scale: 0.85, rotate: rotation - 20 })}
-      animate={dragControls}
-      whileInView={{ opacity: 1, scale: 1, rotate: rotation }}
+      whileInView={{
+        opacity: 1,
+        scale: 1,
+        rotate: rotation,
+        transition: { delay, type: 'spring', stiffness: 260, damping: 20 },
+      }}
       viewport={{ once: true }}
-      transition={{ delay, type: 'spring', stiffness: 260, damping: 20 }}
+      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
       whileHover={canDrag ? { scale: 1.15, rotate: rotation > 0 ? rotation + 5 : rotation - 5 } : undefined}
       drag={canDrag}
       dragMomentum={false}
+      dragElastic={0}
       onDragStart={() => setIsDragging(true)}
-      onDragEnd={() => setIsDragging(false)}
+      onDragEnd={(_event, info) => {
+        setIsDragging(false);
+        if (Math.hypot(info.offset.x, info.offset.y) > 4) {
+          desk?.reportMoved();
+        }
+      }}
       whileDrag={{ scale: 1.2, zIndex: 50 }}
+      style={{ x, y, ...props.style }}
       className={cn(
-        "relative inline-flex items-center justify-center bg-white border-4 border-white rounded-2xl shadow-[0_4px_12px_rgba(0,0,0,0.15)]",
+        "desk-sticker relative inline-flex items-center justify-center bg-white border-4 border-white rounded-2xl shadow-[0_2px_2px_rgba(0,0,0,0.1),0_7px_16px_rgba(0,0,0,0.14)] overflow-hidden",
         canDrag ? "cursor-grab active:cursor-grabbing" : "touch-pan-y",
         className
       )}
       {...props}
     >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/55 via-transparent to-black/[0.04]"
+      />
       {tape && (
         <Tape 
           color="white" 
@@ -53,7 +76,9 @@ export function Sticker({ children, className, rotation = 5, delay = 0, tape = f
           className="-top-4 -left-2 w-12 h-5 pointer-events-none" 
         />
       )}
-      {children}
+      <span className="relative z-10 inline-flex items-center justify-center">
+        {children}
+      </span>
     </motion.div>
   );
 }

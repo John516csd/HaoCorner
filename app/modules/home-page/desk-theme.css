@@ -1,0 +1,276 @@
+/* Scoped day/night desk theme styles for the homepage scrapbook */
+
+[data-desk-theme="day"] {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --desk-root-bg: #faf9f6;
+  --desk-paper-bg: #f8f7f2;
+  --desk-grid-line: rgba(0, 0, 0, 0.08);
+  --desk-ink: #1f2937;
+  --desk-muted: #4b5563;
+  --desk-soft: #9ca3af;
+}
+
+[data-desk-theme="night"] {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --desk-root-bg: #181410;
+  --desk-paper-bg: #1e1914;
+  --desk-grid-line: rgba(245, 210, 150, 0.09);
+  --desk-ink: #f3eadb;
+  --desk-muted: #cfc2ae;
+  --desk-soft: #9c8e7a;
+}
+
+[data-desk-theme="night"] .desk-ink {
+  color: #f3eadb;
+}
+
+[data-desk-theme="night"] .desk-muted {
+  color: #cfc2ae;
+}
+
+[data-desk-theme="night"] .desk-soft {
+  color: #9c8e7a;
+}
+
+[data-desk-theme="night"] .desk-hero-title {
+  color: #f7efe2 !important;
+  text-shadow:
+    -3px -3px 0 #251e16,
+    3px -3px 0 #251e16,
+    -3px 3px 0 #251e16,
+    3px 3px 0 #251e16,
+    0 8px 18px rgba(0, 0, 0, 0.48) !important;
+}
+
+[data-desk-theme="night"] .desk-section-badge {
+  background-color: rgba(43, 36, 28, 0.88);
+  border-color: #5c4e3d;
+  color: #f5ecdc;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+[data-desk-theme="night"] .desk-binder-hole {
+  background-color: #0b0907;
+  border-color: #4a3e30;
+}
+
+[data-desk-theme="night"] .desk-margin-label {
+  color: #8f806b;
+  opacity: 0.72;
+}
+
+[data-desk-theme="night"] .desk-margin-label-strong {
+  color: #b5a48d;
+}
+
+[data-desk-theme="night"] .desk-vertical-date {
+  mix-blend-mode: normal;
+  opacity: 0.82;
+}
+
+[data-desk-theme="night"] .desk-vertical-date-text {
+  color: #d6c7b2;
+}
+
+[data-desk-theme="night"] .desk-margin-line {
+  background-color: rgba(245, 210, 150, 0.14);
+}
+
+[data-desk-theme="night"] .desk-spine-line {
+  border-left-color: rgba(245, 210, 150, 0.24) !important;
+}
+
+[data-desk-theme="night"] .desk-spine-dot {
+  background-color: #241e18;
+  border-color: #8f7e69;
+}
+
+[data-desk-theme="night"] .desk-link {
+  color: #e6d7c1;
+}
+
+[data-desk-theme="night"] .desk-link:hover {
+  color: #fff6e6;
+}
+
+/* Floating paper navbar in warm night lamp mode */
+[data-desk-theme="night"] .desk-navbar {
+  background-color: rgba(42, 35, 28, 0.94);
+  border-color: #5e503f;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+[data-desk-theme="night"] .desk-navbar-link {
+  color: #efe3cf;
+}
+
+[data-desk-theme="night"] .desk-navbar-link:hover,
+[data-desk-theme="night"] .group:hover .desk-navbar-link {
+  color: #fff8ea;
+}
+
+/* Physical paper pieces gently toned under warm tungsten lamp while keeping internal dark ink crisp */
+[data-desk-theme="night"] .desk-polaroid,
+[data-desk-theme="night"] .desk-postit,
+[data-desk-theme="night"] .desk-notebook,
+[data-desk-theme="night"] .desk-sticker,
+[data-desk-theme="night"] .desk-vinyl-note {
+  filter: brightness(0.92) contrast(0.98) sepia(0.08);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+}
+
+[data-desk-theme="night"] .desk-folder-body {
+  filter: brightness(0.91) sepia(0.08);
+}
+
+[data-desk-theme="night"] .desk-folder-title {
+  color: #f2e8d8;
+}
+
+[data-desk-theme="night"] .desk-folder-date {
+  color: #a89a85;
+}
+
+[data-desk-theme="night"] .desk-folder-count {
+  background-color: #2d261e;
+  color: #d9cbb6;
+}
+
+/* Rubber stamp ink blending & subtle rubber grain */
+[data-desk-theme="day"] .desk-stamp-ink {
+  mix-blend-mode: multiply;
+}
+
+[data-desk-theme="night"] .desk-stamp-ink {
+  mix-blend-mode: normal;
+}
+
+.desk-stamp-textured {
+  filter: url(#desk-rubber-stamp-grain);
+}
+
+/* Bottom-right stationery dock & stamp pad */
+[data-desk-theme="day"] .desk-toolbox-surface {
+  background-color: rgba(255, 252, 242, 0.96);
+  border-color: #d1d5db;
+  color: #374151;
+}
+
+[data-desk-theme="day"] .desk-toolbox-muted {
+  color: #6b7280;
+}
+
+[data-desk-theme="day"] .desk-toolbox-btn-hover:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: #111827;
+}
+
+[data-desk-theme="night"] .desk-toolbox-surface {
+  background-color: rgba(42, 35, 28, 0.95);
+  border-color: #5e503f;
+  color: #f3eadb;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+[data-desk-theme="night"] .desk-toolbox-muted {
+  color: #b7a792;
+}
+
+[data-desk-theme="night"] .desk-toolbox-btn-hover:hover {
+  background-color: rgba(255, 244, 214, 0.08);
+  color: #fff8ea;
+}
+
+/* Skeuomorphic hero stickers: holographic foil sweep & vinyl hover spin */
+.sticker-holo-sheen {
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.72) 48%,
+    rgba(255, 255, 255, 0.15) 58%,
+    transparent 76%
+  );
+  transform: translateX(-125%);
+  transition: transform 0.65s var(--ease-out-strong, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+@keyframes vinyl-peek-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group\/holo:hover .sticker-holo-sheen {
+    transform: translateX(125%);
+  }
+
+  .group\/vinyl:hover .sticker-vinyl-spin {
+    animation: vinyl-peek-spin 3.8s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker-holo-sheen {
+    transition: none;
+  }
+  .group\/vinyl:hover .sticker-vinyl-spin {
+    animation: none;
+  }
+}
+
+[data-desk-theme="night"] .desk-eyebrow-rule {
+  border-color: rgba(245, 210, 150, 0.28);
+}
+
+[data-desk-theme="night"] .desk-sticker-dymo {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)) !important;
+}
+
+/* Now & My Desk spread (thermal receipt, gear stickers, ruled index card) */
+[data-desk-theme="day"] .desk-receipt-paper,
+[data-desk-theme="day"] {
+  --receipt-bg: #fcfbf7;
+}
+
+[data-desk-theme="night"] {
+  --receipt-bg: #ebe1cf;
+}
+
+[data-desk-theme="night"] .desk-receipt-paper {
+  --receipt-bg: #ebe1cf;
+}
+
+[data-desk-theme="night"] .desk-index-card {
+  filter: brightness(0.92) contrast(0.98) sepia(0.08);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+}
+
+[data-desk-theme="night"] .desk-gear-sticker {
+  filter: brightness(0.92) contrast(0.98) sepia(0.08)
+    drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45)) !important;
+}
+
+/* Vinyl Room ticket & Today's Spin slip */
+[data-desk-theme="night"] .desk-vinyl-ticket,
+[data-desk-theme="night"] .desk-spin-slip {
+  filter: brightness(0.92) contrast(0.98) sepia(0.08);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+}
+
+/* Moments vintage folded footprint atlas & companion polaroid */
+[data-desk-theme="night"] .desk-atlas-sheet,
+[data-desk-theme="night"] .desk-atlas-polaroid {
+  filter: brightness(0.9) contrast(0.98) sepia(0.1);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.44);
+}
+
+/* Ticket stubs wall in warm night lamp mode */
+[data-desk-theme="night"] .desk-ticket-stub,
+[data-desk-theme="night"] .desk-postcard {
+  filter: brightness(0.91) contrast(0.98) sepia(0.09);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.44);
+}
