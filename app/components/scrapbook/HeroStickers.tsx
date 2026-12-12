@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { notchKit } from "../../data/projects";
 import {
   animate,
   motion,
@@ -116,11 +117,8 @@ export function HeroLocationTag() {
 }
 
 export function HeroStickers() {
-  const canDrag = useCanDrag();
-  const shouldReduceMotion = useReducedMotion();
-
   return (
-    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 sm:gap-4 mt-1">
+    <div className="hero-stickers flex flex-wrap items-center justify-center lg:justify-start gap-4 mt-1">
       {/* 1. Compact Glossy Holographic Die-Cut Vinyl Badge */}
       <TactileStickerBase rotation={-4} delay={0.18}>
         <div className="desk-sticker group/holo relative p-[3px] rounded-[14px] bg-white shadow-[0_2px_2px_rgba(0,0,0,0.1),0_8px_18px_rgba(31,41,55,0.14)]">
@@ -370,7 +368,17 @@ export function HeroStickers() {
         </div>
       </TactileStickerBase>
 
-      {/* 4. Interactive Mini 7-Inch Record Sleeve Sticker -> /music */}
+      <HeroProjectLinks />
+    </div>
+  );
+}
+
+function HeroProjectLinks() {
+  const canDrag = useCanDrag();
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <div className="hero-project-links flex flex-wrap justify-center lg:justify-start items-center basis-full gap-6">
       <motion.div
         initial={{ rotate: 3.5 }}
         animate={{ rotate: 3.5 }}
@@ -436,6 +444,27 @@ export function HeroStickers() {
           </Link>
         </motion.div>
       </motion.div>
+
+      <a
+        href={notchKit.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Visit NotchKit, my Mac app (opens in a new tab)"
+        className="desk-sticker hero-mac-sticker bg-white p-[3px] rounded-[13px] shadow-[0_2px_3px_rgba(0,0,0,0.12),0_7px_16px_rgba(31,41,55,0.16)] focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        <span className="relative flex items-center text-left gap-2 px-2 py-1.5 border border-sky-900/15 rounded-[10px] bg-sky-100">
+          <span aria-hidden="true" className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-1 rounded-b-md bg-gray-800" />
+          <img src={notchKit.sticker} alt="" width="40" height="40" />
+          <span className="flex flex-col leading-tight pr-1 pt-0.5 sm:min-w-[105px]">
+            <span className="font-handnote-title font-bold text-base sm:text-[17px] text-slate-900 whitespace-nowrap">
+              {notchKit.title} ↗
+            </span>
+            <span className="font-mono text-[9.5px] font-bold tracking-[0.11em] uppercase text-sky-800">
+              My Mac App
+            </span>
+          </span>
+        </span>
+      </a>
     </div>
   );
 }

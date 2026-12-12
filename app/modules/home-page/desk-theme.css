@@ -274,3 +274,43 @@
   filter: brightness(0.91) contrast(0.98) sepia(0.09);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.44);
 }
+
+.hero-mac-sticker {
+  transform: rotate(-3deg);
+  transition: transform 220ms var(--ease-out-strong);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-mac-sticker:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Keep the three draggable stickers and the two project links in separate rows. */
+@media (max-width: 456px) {
+  .hero-stickers {
+    column-gap: 9px;
+  }
+  .hero-stickers > div:not(.hero-project-links) {
+    zoom: 0.84;
+  }
+  .hero-project-links {
+    gap: 14px;
+  }
+  .hero-project-links > div {
+    zoom: 0.85;
+  }
+  .hero-mac-sticker img {
+    width: 32px;
+  }
+}
+
+@media (max-width: 383px) {
+  .hero-stickers > div:not(.hero-project-links),
+  .hero-project-links > div {
+    zoom: 0.77;
+  }
+  .hero-project-links {
+    gap: 10px;
+  }
+}

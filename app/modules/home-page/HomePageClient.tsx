@@ -20,6 +20,7 @@ import {
 import type { VinylRoomPreviewData } from "../../lib/vinyl-preview";
 import { useIsMobile } from "../../hooks/use-mobile";
 import { HeroSection } from "./sections/HeroSection";
+import { ProjectsSection } from "./sections/ProjectsSection";
 import {
   JourneySection,
   getTimelineCaption,
@@ -182,6 +183,7 @@ function HomeDeskSurface({
       <NavBar />
 
       <HeroSection onOpenHeroPhoto={() => setIsHeroPhotoOpen(true)} />
+      <ProjectsSection vinylPreview={vinylPreview} />
       <JourneySection onSelectTimelinePhoto={setSelectedTimelinePhotoId} />
       <NowAndDeskSection />
       <MusicSection
