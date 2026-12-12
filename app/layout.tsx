@@ -6,6 +6,7 @@ import { Navbar } from './components/nav'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import Footer from './components/footer'
+import TabFavicon from './components/tab-favicon'
 
 const siteUrl = 'https://yanchenhao.com'
 const siteTitle = "Yanchenhao's Corner"
@@ -37,9 +38,9 @@ export const metadata: Metadata = {
   category: 'portfolio',
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: 'any' },
       { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
       { url: '/icon.png', sizes: '512x512', type: 'image/png' },
+      { url: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
     ],
     apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
@@ -102,6 +103,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet" />
       </head>
       <body>
+        <TabFavicon />
         <main>
           {/* <Navbar /> */}
           {children}
