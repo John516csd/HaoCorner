@@ -10,6 +10,7 @@ import TabFavicon from './components/tab-favicon'
 
 const siteUrl = 'https://yanchenhao.com'
 const siteTitle = "Yanchenhao's Corner"
+const socialImageUrl = '/og-image.png?v=38fc6e13'
 const siteDescription =
   'A scrapbook-style personal portfolio for Yanchenhao, a frontend engineer who loves building interactive web experiences, traveling, photography, and music.'
 
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/og-image.png',
+        url: socialImageUrl,
         width: 1200,
         height: 630,
         type: 'image/png',
@@ -65,7 +66,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${siteTitle} | Frontend Developer`,
     description: siteDescription,
-    images: ['/og-image.png'],
+    images: [socialImageUrl],
   },
   robots: {
     index: true,
